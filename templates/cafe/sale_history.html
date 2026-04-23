@@ -1,0 +1,106 @@
+{% extends 'cafe/base.html' %}
+
+{% block title %}Sotuvlar tarixi{% endblock %}
+
+{% block content %}
+<h2>📜 Sotuvlar tarixi</h2>
+
+<div class="card">
+    <!-- Filtrlash formasi -->
+    <form method="get" style="margin-bottom: 1rem;">
+        <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+            <input type="text" name="search" placeholder="Sotuv ID bo'yicha qidirish..."
+                   value="{{ search_query }}" style="flex: 2;">
+            <select name="status" style="flex: 1;">
+                <option value="">📋 Barcha holatlar</option>
+                <option value="active" {% if status_filter == 'active' %}selected{% endif %}>✅ Faol</option>
+                <option value="cancelled" {% if status_filter == 'cancelled' %}selected{% endif %}>❌ Bekor qilingan</option>
+            </select>
+            <button type="submit" class="btn btn-primary">🔍 Filtrlash</button>
+            <a href="{% url 'sale_history' %}" class="btn btn-secondary">🗑 Tozalash</a>
+        </div>
+    </form>
+
+    <!-- Statistika -->
+    <div style="display: flex; gap: 1rem; margin-bottom: 1rem; flex-wrap: wrap;">
+        <div style="background: #d4edda; padding: 0.5rem 1rem; border-radius: 5px;">
+            ✅ Faol: {{ active_count }} ta
+        </div>
+        <div style="background: #f8d7da; padding: 0.5rem 1rem; border-radius: 5px;">
+            ❌ Bekor qilingan: {{ cancelled_count }} ta
+        </div>
+        <div style="background: #e3f2fd; padding: 0.5rem 1rem; border-radius: 5px;">
+            📊 Jami: {{ total_count }} ta
+        </div>
+    </div>
+
+    <!-- Sotuvlar jadvali -->
+    <div style="overflow-x: auto;">
+        <table style="width: 100%;">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Sana</th>
+                    <th>Jami summa</th>
+                    <th>Foyda</th>
+                    <th>Holat</th>
+                    <th>Amallar</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for sale in sales %}
+                <tr style="{% if sale.status == 'cancelled' %}background-color: #f8d7da; text-decoration: line-through;{% endif %}">
+                    <td><strong>#{{ sale.id }}</strong></td>
+                    <td>{{ sale.date|date:"d.m.Y H:i" }}</td>
+                    <td>{{ sale.total_amount|floatformat:0 }} so'm</td>
+                    <td style="color: {% if sale.status == 'cancelled' %}red{% else %}green{% endif %};">
+                        {{ sale.profit|floatformat:0 }} so'm
+                    </td>
+                    <td>
+                        {% if sale.status == 'cancelled' %}
+                            <span style="color: red; font-weight: bold;">❌ Bekor qilingan</span>
+                            {% if sale.cancelled_by %}
+                                <br><small>by: {{ sale.cancelled_by.username }}</small>
+                            {% endif %}
+                        {% else %}
+                            <span style="color: green; font-weight: bold;">✅ Faol</span>
+                        {% endif %}
+                    </td>
+                    <td style="white-space: nowrap;">
+                        <a href="{% url 'sale_detail' sale.id %}" class="btn btn-primary" style="padding: 0.25rem 0.5rem;">📄 Batafsil</a>
+                        <a href="{% url 'sale_receipt' sale.id %}" class="btn btn-secondary" style="padding: 0.25rem 0.5rem;">🧾 Chek</a>
+                        {% if sale.status == 'active' %}
+                            <a href="{% url 'cancel_sale' sale.id %}" class="btn btn-danger" style="padding: 0.25rem 0.5rem;"
+                               onclick="return confirm('⚠️ Sotuv #{{ sale.id }} ni bekor qilmoqchimisiz? Ombor qayta tiklanadi!')">
+                                ❌ Bekor qilish
+                            </a>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" style="text-align: center; padding: 2rem;">
+                        😔 Hech qanday sotuv topilmadi
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Paginatsiya -->
+    {% if total_pages > 1 %}
+    <div style="margin-top: 1rem; text-align: center;">
+        <div style="display: flex; gap: 0.5rem; justify-content: center; flex-wrap: wrap;">
+            {% if page > 1 %}
+                <a href="?page={{ page|add:-1 }}&search={{ search_query }}&status={{ status_filter }}" class="btn btn-secondary">◀ Oldingi</a>
+            {% endif %}
+            <span style="padding: 0.5rem;">Sahifa {{ page }} / {{ total_pages }}</span>
+            {% if page < total_pages %}
+                <a href="?page={{ page|add:1 }}&search={{ search_query }}&status={{ status_filter }}" class="btn btn-secondary">Keyingi ▶</a>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,40 @@
+{% extends 'cafe/base.html' %}
+
+{% block title %}Buyurtmani bekor qilish #{{ sale.id }}{% endblock %}
+
+{% block content %}
+<h2>❌ Buyurtmani bekor qilish</h2>
+
+<div class="card" style="max-width: 600px; margin: 0 auto;">
+    <div style="background: #f8d7da; padding: 1rem; border-radius: 5px; margin-bottom: 1rem;">
+        <h3 style="color: #721c24;">⚠️ Diqqat!</h3>
+        <p>Siz ushbu buyurtmani bekor qilmoqchisiz. Bu amal:</p>
+        <ul>
+            <li>✅ Ombor miqdorini qayta tiklaydi</li>
+            <li>✅ Foydani 0 ga tenglaydi</li>
+            <li>✅ Sotuv holatini "Bekor qilingan" ga o'zgartiradi</li>
+        </ul>
+        <p><strong>Bu amalni qaytarib bo'lmaydi!</strong></p>
+    </div>
+
+    <div style="background: #e3f2fd; padding: 1rem; border-radius: 5px; margin-bottom: 1rem;">
+        <p><strong>📅 Sana:</strong> {{ sale.date|date:"d.m.Y H:i:s" }}</p>
+        <p><strong>💰 Jami summa:</strong> {{ sale.total_amount|floatformat:0 }} so'm</p>
+        <p><strong>📈 Foyda:</strong> {{ sale.profit|floatformat:0 }} so'm</p>
+        <p><strong>📦 Mahsulotlar:</strong></p>
+        <ul>
+            {% for item in sale.items.all %}
+                <li>{{ item.product.name }} x {{ item.quantity }} = {{ item.price_at_sale|floatformat:0 }} so'm</li>
+            {% endfor %}
+        </ul>
+    </div>
+
+    <form method="post">
+        {% csrf_token %}
+        <div style="display: flex; gap: 1rem; justify-content: center;">
+            <button type="submit" class="btn btn-danger">✅ Ha, bekor qilish</button>
+            <a href="{% url 'sale_detail' sale.id %}" class="btn btn-secondary">Bekor qilish</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

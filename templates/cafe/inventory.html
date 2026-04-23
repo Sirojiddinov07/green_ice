@@ -1,0 +1,49 @@
+{% extends 'cafe/base.html' %}
+
+{% block title %}Ombor holati{% endblock %}
+
+{% block content %}
+<h2>📦 Ombor holati</h2>
+
+<div class="card">
+    <p><strong>Ombor umumiy qiymati:</strong> {{ total_inventory_value|floatformat:0 }} so'm</p>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Mahsulot</th>
+                <th>Miqdor</th>
+                <th>Birlik</th>
+                <th>Narxi (so'm/{birlik})</th>
+                <th>Umumiy qiymat</th>
+                <th>Amallar</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for ing in ingredients %}
+            <tr>
+                <td>{{ ing.name }}</td>
+                <td style="{% if ing.quantity < 10 %}color: red; font-weight: bold;{% endif %}">
+                    {{ ing.quantity }}
+                </td>
+                <td>{{ ing.unit }}</td>
+                <td>{{ ing.price_per_unit|floatformat:0 }}</td>
+                <td>{{ ing.total_value|floatformat:0 }}</td>
+                <td>
+                    <a href="{% url 'update_inventory' ing.id %}" class="btn btn-primary" style="padding: 0.25rem 0.5rem;">➕ Qo'shish</a>
+                    <a href="{% url 'edit_ingredient' ing.id %}" class="btn btn-secondary" style="padding: 0.25rem 0.5rem;">✏️ Narx</a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="6">Hali ombor mahsulotlari qo'shilmagan.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <div style="margin-top: 1rem;">
+        <a href="{% url 'dashboard' %}" class="btn btn-secondary">⬅️ Orqaga</a>
+    </div>
+</div>
+{% endblock %}

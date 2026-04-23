@@ -1,0 +1,70 @@
+{% extends 'cafe/base.html' %}
+{% load custom_filters %}
+
+{% block title %}Chek #{{ sale.id }}{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 400px; margin: 0 auto;">
+    <div style="text-align: center;">
+        <h3>🍔 FAST FOOD KAFE</h3>
+        <p>Toshkent sh., Chilonzor tumani</p>
+        <p>Tel: +998 90 123 45 67</p>
+        <hr>
+        <p>Sana: {{ sale.date|date:"d.m.Y H:i" }}</p>
+        <p>Sotuv №: {{ sale.id }}</p>
+        <hr>
+    </div>
+
+    <table style="width: 100%;">
+        <tr>
+            <th>Mahsulot</th>
+            <th>Son</th>
+            <th>Narx</th>
+        </tr>
+        {% for item in sale.items.all %}
+        <tr>
+            <td>{{ item.product.name }}</td>
+            <td style="text-align: center;">{{ item.quantity }}</td>
+            <td style="text-align: right;">{{ item.price_at_sale|floatformat:0 }}</td>
+        </tr>
+        {% endfor %}
+        <tr>
+            <td colspan="2" style="text-align: right;"><strong>JAMI:</strong></td>
+            <td style="text-align: right;"><strong>{{ sale.total_amount|floatformat:0 }} so'm</strong></td>
+        </tr>
+    </table>
+
+    <hr>
+    <div style="text-align: center;">
+        <p>Rahmat! Xush kelibsiz!</p>
+        <p>😊 Yana tashrif buyuring 😊</p>
+    </div>
+
+    <div style="margin-top: 1rem; text-align: center;">
+        <!-- Printerda chop etish tugmasi (POST so'rov) -->
+        <form action="{% url 'print_receipt' sale.id %}" method="post" style="display: inline;">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-primary">🖨️ Printerda chop etish</button>
+        </form>
+
+        <!-- Brauzerda chop etish tugmasi -->
+<!--        <button onclick="window.print()" class="btn btn-secondary">🖨️ Brauzerda chop etish</button>-->
+
+        <a href="{% url 'new_sale' %}" class="btn btn-success">🛒 Yangi sotuv</a>
+        <a href="{% url 'dashboard' %}" class="btn btn-secondary">🏠 Bosh sahifa</a>
+    </div>
+</div>
+
+<style>
+    @media print {
+        .navbar, .footer, .btn, form {
+            display: none;
+        }
+        .card {
+            margin: 0;
+            padding: 0;
+            box-shadow: none;
+        }
+    }
+</style>
+{% endblock %}

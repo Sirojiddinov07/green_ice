@@ -1,0 +1,81 @@
+{% extends 'cafe/base.html' %}
+
+{% block title %}Sotuv #{{ sale.id }} detali{% endblock %}
+
+{% block content %}
+<h2>📄 Sotuv #{{ sale.id }} detali</h2>
+
+<div class="card">
+    <!-- Sotuv holati -->
+    <div style="margin-bottom: 1rem; padding: 1rem; border-radius: 5px; {% if sale.status == 'cancelled' %}background-color: #f8d7da;{% else %}background-color: #d4edda;{% endif %}">
+        <p><strong>📅 Sana:</strong> {{ sale.date|date:"d.m.Y H:i:s" }}</p>
+        <p><strong>💰 Jami summa:</strong> {{ sale.total_amount|floatformat:0 }} so'm</p>
+        <p><strong>📈 Foyda:</strong> <span style="color: {% if sale.status == 'cancelled' %}red{% else %}green{% endif %};">
+            {{ sale.profit|floatformat:0 }} so'm
+        </span></p>
+        <p><strong>📊 Holati:</strong>
+            {% if sale.status == 'active' %}
+                <span style="color: green; font-weight: bold;">✅ Faol</span>
+            {% else %}
+                <span style="color: red; font-weight: bold;">❌ Bekor qilingan</span>
+            {% endif %}
+        </p>
+        {% if sale.cancelled_at %}
+            <p><strong>⏰ Bekor qilingan sana:</strong> {{ sale.cancelled_at|date:"d.m.Y H:i:s" }}</p>
+            <p><strong>👤 Bekor qilgan:</strong> {{ sale.cancelled_by.username }}</p>
+        {% endif %}
+        {% if sale.note %}
+            <p><strong>📝 Izoh:</strong> {{ sale.note }}</p>
+        {% endif %}
+    </div>
+
+    <h3>🛒 Sotilgan mahsulotlar</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Mahsulot nomi</th>
+                <th>Miqdori</th>
+                <th>Narxi (dona)</th>
+                <th>Jami</th>
+                <th>Foyda</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in sale.items.all %}
+            <tr>
+                <td>{{ forloop.counter }}</td>
+                <td>{{ item.product.name }}</td>
+                <td>{{ item.quantity }} ta</td>
+                <td>{{ item.price_at_sale|floatformat:0 }} so'm</td>
+                <td>{{ item.total|floatformat:0 }} so'm</td>
+                <td>{{ item.profit|floatformat:0 }} so'm</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="6">Hech qanday mahsulot topilmadi</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+        <tfoot>
+            <tr style="background: #f0f0f0; font-weight: bold;">
+                <td colspan="4" style="text-align: right;">JAMI:</td>
+                <td>{{ sale.total_amount|floatformat:0 }} so'm</td>
+                <td>{{ sale.profit|floatformat:0 }} so'm</td>
+            </tr>
+        </tfoot>
+    </table>
+
+    <div style="margin-top: 1.5rem; display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+        <a href="{% url 'sale_history' %}" class="btn btn-secondary">⬅️ Sotuvlar tarixiga qaytish</a>
+        <a href="{% url 'sale_receipt' sale.id %}" class="btn btn-primary">🖨️ Chekni ko'rish</a>
+
+        {% if sale.status == 'active' and user.is_staff %}
+            <a href="{% url 'cancel_sale' sale.id %}" class="btn btn-danger"
+               onclick="return confirm('Haqiqatan ham bu buyurtmani bekor qilmoqchimisiz? Ombor qayta tiklanadi!')">
+                ❌ Buyurtmani bekor qilish
+            </a>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends 'cafe/base.html' %}
+
+{% block title %}Chiqimni o'chirish{% endblock %}
+
+{% block content %}
+<h2>🗑️ Chiqimni o'chirish</h2>
+
+<div class="card" style="max-width: 500px; margin: 0 auto;">
+    <p>Haqiqatan ham ushbu chiqimni o'chirmoqchimisiz?</p>
+
+    <div style="background: #f8d7da; padding: 1rem; border-radius: 5px; margin: 1rem 0;">
+        <p><strong>💰 Summa:</strong> {{ expense.amount|floatformat:0 }} so'm</p>
+        <p><strong>📅 Sana:</strong> {{ expense.date|date:"d.m.Y" }}</p>
+        <p><strong>📝 Izoh:</strong> {{ expense.comment|default:"-" }}</p>
+    </div>
+
+    <form method="post">
+        {% csrf_token %}
+        <div style="display: flex; gap: 1rem;">
+            <button type="submit" class="btn btn-danger">✅ Ha, o'chirish</button>
+            <a href="{% url 'expense_list' %}" class="btn btn-secondary">Bekor qilish</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

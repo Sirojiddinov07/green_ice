@@ -1,0 +1,97 @@
+{% extends 'cafe/base.html' %}
+
+{% block title %}Hisobotlar{% endblock %}
+
+{% block content %}
+<h2>📊 Hisobotlar</h2>
+
+<div class="card">
+    <form method="get" style="display: flex; gap: 1rem; align-items: flex-end; flex-wrap: wrap;">
+        <div class="form-group">
+            <label>Boshlanish sanasi</label>
+            <input type="date" name="start_date" value="{{ start_date|date:'Y-m-d' }}">
+        </div>
+        <div class="form-group">
+            <label>Tugash sanasi</label>
+            <input type="date" name="end_date" value="{{ end_date|date:'Y-m-d' }}">
+        </div>
+        <div class="form-group">
+            <label>Hisobot turi</label>
+            <select name="report_type">
+                <option value="daily" {% if report_type == 'daily' %}selected{% endif %}>Kunlik</option>
+                <option value="period" {% if report_type == 'period' %}selected{% endif %}>Davriy</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <button type="submit" class="btn btn-primary">📊 Hisobot ko'rish</button>
+        </div>
+    </form>
+</div>
+
+<div class="card">
+    <h3>📈 Umumiy statistika</h3>
+    <div class="grid-3">
+        <div>
+            <p><strong>Jami tushum:</strong></p>
+            <p style="font-size: 1.5rem; color: #27ae60;">{{ total_revenue|floatformat:0 }} so'm</p>
+        </div>
+        <div>
+            <p><strong>Jami tannarx:</strong></p>
+            <p style="font-size: 1.5rem; color: #e74c3c;">{{ total_cost|floatformat:0 }} so'm</p>
+        </div>
+        <div>
+            <p><strong>Sof foyda:</strong></p>
+            <p style="font-size: 1.5rem; color: #3498db;">{{ total_profit|floatformat:0 }} so'm</p>
+        </div>
+    </div>
+    <p><strong>Sotuvlar soni:</strong> {{ total_sales_count }} ta</p>
+</div>
+
+<div class="card">
+    <h3>🍔 Mahsulotlar bo'yicha statistika</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>Mahsulot nomi</th>
+                <th>Sotilgan miqdor</th>
+                <th>Jami tushum</th>
+                <th>Foyda</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for name, stats in product_stats.items %}
+            <tr>
+                <td>{{ name }}</td>
+                <td>{{ stats.quantity }} ta</td>
+                <td>{{ stats.revenue|floatformat:0 }} so'm</td>
+                <td>{{ stats.profit|floatformat:0 }} so'm</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="4">Ma'lumot yo'q</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div class="card">
+    <h3>📦 Ingrediyentlar sarfi</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>Ingrediyent</th>
+                <th>Sarflangan miqdor</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for name, data in ingredient_usage.items %}
+            <tr>
+                <td>{{ name }}</td>
+                <td>{{ data.quantity|floatformat:2 }} {{ data.unit }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="2">Ma'lumot yo'q</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

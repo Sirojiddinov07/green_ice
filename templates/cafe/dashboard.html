@@ -1,0 +1,104 @@
+{% extends 'cafe/base.html' %}
+
+{% block title %}Dashboard - Admin{% endblock %}
+
+{% block content %}
+<h2>📊 Admin boshqaruv paneli</h2>
+
+<div class="grid-3">
+    <div class="card">
+        <h3>💰 Bugungi tushum</h3>
+        <p style="font-size: 2rem; color: #27ae60;">{{ today_revenue|floatformat:0 }} so'm</p>
+    </div>
+    <div class="card">
+        <h3>📈 Sof foyda</h3>
+        <p style="font-size: 2rem; color: #3498db;">{{ today_profit|floatformat:0 }} so'm</p>
+    </div>
+    <div class="card">
+        <h3>🧾 Bugungi sotuvlar</h3>
+        <p style="font-size: 2rem; color: #e67e22;">{{ today_sales_count }} ta</p>
+    </div>
+</div>
+
+<div class="grid-3">
+    <div class="card">
+        <h3>✅ Faol sotuvlar</h3>
+        <p style="font-size: 2rem; color: #27ae60;">{{ active_sales_count }} ta</p>
+    </div>
+    <div class="card">
+        <h3>❌ Bekor qilinganlar</h3>
+        <p style="font-size: 2rem; color: #e74c3c;">{{ cancelled_sales_count }} ta</p>
+    </div>
+    <div class="card">
+        <h3>💰 Oylik chiqimlar</h3>
+        <p style="font-size: 2rem; color: #e67e22;">{{ monthly_expenses|floatformat:0 }} so'm</p>
+    </div>
+</div>
+
+<div class="grid-3">
+    <div class="card">
+        <h3>⚠️ Kam zaxiradagi mahsulotlar</h3>
+        {% if low_stock_ingredients %}
+            <ul>
+            {% for ing in low_stock_ingredients %}
+                <li>{{ ing.name }}: {{ ing.quantity }} {{ ing.unit }}</li>
+            {% endfor %}
+            </ul>
+        {% else %}
+            <p>✅ Barcha mahsulotlar yetarli</p>
+        {% endif %}
+        <a href="{% url 'inventory_list' %}" class="btn btn-primary" style="margin-top: 1rem;">📦 Omborni ko'rish →</a>
+    </div>
+
+    <div class="card">
+        <h3>🕐 So'nggi sotuvlar</h3>
+        {% if recent_sales %}
+            <table style="width: 100%;">
+                <thead>
+                    <tr>
+                        <th>№</th>
+                        <th>Sana</th>
+                        <th>Summa</th>
+                        <th>Holat</th>
+                        <th>Amal</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for sale in recent_sales %}
+                    <tr style="{% if sale.status == 'cancelled' %}background-color: #f8d7da; text-decoration: line-through;{% endif %}">
+                        <td>#{{ sale.id }}</td>
+                        <td>{{ sale.date|date:"H:i" }}</td>
+                        <td>{{ sale.total_amount|floatformat:0 }} so'm</td>
+                        <td>
+                            {% if sale.status == 'cancelled' %}
+                                ❌ Bekor
+                            {% else %}
+                                ✅ Faol
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a href="{% url 'sale_detail' sale.id %}" class="btn btn-primary" style="padding: 0.2rem 0.4rem;">📄</a>
+                            {% if sale.status == 'active' %}
+                                <a href="{% url 'cancel_sale' sale.id %}" class="btn btn-danger" style="padding: 0.2rem 0.4rem;"
+                                   onclick="return confirm('Sotuv #{{ sale.id }} ni bekor qilish?')">❌</a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p>Hali hech qanday sotuv yo'q</p>
+        {% endif %}
+        <a href="{% url 'sale_history' %}" style="margin-top: 1rem; display: inline-block;">📜 Barchasini ko'rish →</a>
+    </div>
+
+    <div class="card">
+        <h3>⚡ Tez amallar</h3>
+        <a href="{% url 'new_sale' %}" class="btn btn-success" style="display: block; text-align: center; margin-bottom: 0.5rem;">🛒 Yangi sotuv</a>
+        <a href="{% url 'inventory_list' %}" class="btn btn-primary" style="display: block; text-align: center; margin-bottom: 0.5rem;">📦 Omborni yangilash</a>
+        <a href="{% url 'expense_list' %}" class="btn btn-warning" style="display: block; text-align: center; margin-bottom: 0.5rem;">💰 Chiqimlar</a>
+        <a href="{% url 'reports' %}" class="btn btn-secondary" style="display: block; text-align: center;">📊 Hisobot</a>
+    </div>
+</div>
+{% endblock %}

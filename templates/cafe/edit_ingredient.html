@@ -1,0 +1,26 @@
+{% extends 'cafe/base.html' %}
+
+{% block title %}Ingredient narxini o'zgartirish - {{ ingredient.name }}{% endblock %}
+
+{% block content %}
+<h2>✏️ Ingredient narxini o'zgartirish</h2>
+
+<div class="card" style="max-width: 500px; margin: 0 auto;">
+    <h3>{{ ingredient.name }}</h3>
+    <p>Hozirgi miqdor: <strong>{{ ingredient.quantity }} {{ ingredient.unit }}</strong></p>
+    <p>Hozirgi narx: <strong>{{ ingredient.price_per_unit|floatformat:0 }} so'm/{{ ingredient.unit }}</strong></p>
+
+    <form method="post">
+        {% csrf_token %}
+        <div class="form-group">
+            <label>Yangi narx (so'm/{{ ingredient.unit }})</label>
+            <input type="number" name="price_per_unit" step="100" value="{{ ingredient.price_per_unit }}" required>
+        </div>
+
+        <div style="margin-top: 1rem; display: flex; gap: 1rem;">
+            <button type="submit" class="btn btn-success">✅ Saqlash</button>
+            <a href="{% url 'inventory_list' %}" class="btn btn-secondary">Bekor qilish</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

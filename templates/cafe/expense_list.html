@@ -1,0 +1,85 @@
+{% extends 'cafe/base.html' %}
+
+{% block title %}Chiqimlar{% endblock %}
+
+{% block content %}
+<h2>💰 Chiqimlar boshqaruvi</h2>
+
+<div class="card">
+    <!-- Qo'shish tugmasi -->
+    <div style="margin-bottom: 1rem; text-align: right;">
+        <a href="{% url 'expense_add' %}" class="btn btn-success">➕ Yangi chiqim qo'shish</a>
+    </div>
+
+    <!-- Filtrlash formasi -->
+    <form method="get" style="margin-bottom: 1.5rem;">
+        <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+            <input type="date" name="start_date" value="{{ start_date }}" placeholder="Boshlanish sanasi" style="flex: 1;">
+            <input type="date" name="end_date" value="{{ end_date }}" placeholder="Tugash sanasi" style="flex: 1;">
+            <input type="text" name="search" placeholder="🔍 Izoh bo'yicha qidirish..." value="{{ search_query }}" style="flex: 2;">
+            <button type="submit" class="btn btn-primary">🔍 Filtrlash</button>
+            {% if start_date or end_date or search_query %}
+                <a href="{% url 'expense_list' %}" class="btn btn-secondary">🗑 Tozalash</a>
+            {% endif %}
+        </div>
+    </form>
+
+    <!-- Jami chiqim -->
+    <div style="background: #f8d7da; padding: 1rem; border-radius: 5px; margin-bottom: 1rem;">
+        <strong>💰 Jami chiqimlar:</strong> {{ total_expenses|floatformat:0 }} so'm
+        <span style="margin-left: 1rem;">📊 Jami yozuvlar: {{ total_count }} ta</span>
+    </div>
+
+    <!-- Chiqimlar jadvali -->
+    <div style="overflow-x: auto;">
+        <table style="width: 100%;">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Sana</th>
+                    <th>Summa</th>
+                    <th>Izoh</th>
+                    <th>Kim qo'shdi</th>
+                    <th>Amallar</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for expense in expenses %}
+                <tr>
+                    <td>{{ forloop.counter }}</td>
+                    <td>{{ expense.date|date:"d.m.Y" }}</td>
+                    <td><strong>{{ expense.amount|floatformat:0 }} so'm</strong></td>
+                    <td>{{ expense.comment|default:"-" }}</td>
+                    <td>{{ expense.created_by|default:"-" }}</td>
+                    <td>
+                        <a href="{% url 'expense_edit' expense.id %}" class="btn btn-primary" style="padding: 0.25rem 0.5rem;">✏️</a>
+                        <a href="{% url 'expense_delete' expense.id %}" class="btn btn-danger" style="padding: 0.25rem 0.5rem;">🗑️</a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" style="text-align: center; padding: 2rem;">
+                        😔 Hech qanday chiqim topilmadi
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Paginatsiya -->
+    {% if total_pages > 1 %}
+    <div style="margin-top: 1rem; text-align: center;">
+        <div style="display: flex; gap: 0.5rem; justify-content: center;">
+            {% if page > 1 %}
+                <a href="?page={{ page|add:-1 }}&start_date={{ start_date }}&end_date={{ end_date }}&search={{ search_query }}" class="btn btn-secondary">◀ Oldingi</a>
+            {% endif %}
+            <span style="padding: 0.5rem;">Sahifa {{ page }} / {{ total_pages }}</span>
+            {% if page < total_pages %}
+                <a href="?page={{ page|add:1 }}&start_date={{ start_date }}&end_date={{ end_date }}&search={{ search_query }}" class="btn btn-secondary">Keyingi ▶</a>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

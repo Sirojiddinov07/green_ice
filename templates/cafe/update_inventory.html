@@ -1,0 +1,27 @@
+{% extends 'cafe/base.html' %}
+
+{% block title %}Ombor yangilash - {{ ingredient.name }}{% endblock %}
+
+{% block content %}
+<h2>➕ Ombor mahsulot qo'shish</h2>
+
+<div class="card" style="max-width: 500px; margin: 0 auto;">
+    <h3>{{ ingredient.name }}</h3>
+    <p>Hozirgi miqdor: <strong>{{ ingredient.quantity }} {{ ingredient.unit }}</strong></p>
+    <p>Narxi: {{ ingredient.price_per_unit|floatformat:0 }} so'm/{{ ingredient.unit }}</p>
+
+    <form method="post">
+        {% csrf_token %}
+        <div class="form-group">
+            <label>Qancha qo'shmoqchisiz?</label>
+            <input type="number" name="additional_qty" step="0.01" required>
+            <small>{{ ingredient.unit }}</small>
+        </div>
+
+        <div style="margin-top: 1rem;">
+            <button type="submit" class="btn btn-success">✅ Qo'shish</button>
+            <a href="{% url 'inventory_list' %}" class="btn btn-secondary">Bekor qilish</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

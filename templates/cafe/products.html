@@ -1,0 +1,47 @@
+{% extends 'cafe/base.html' %}
+
+{% block title %}Mahsulotlar{% endblock %}
+
+{% block content %}
+<h2>🍕 Mahsulotlar ro'yxati</h2>
+<div class="card">
+    <table>
+        <thead>
+            <tr>
+                <th>Mahsulot nomi</th>
+                <th>Turi</th>
+                <th>Sotish narxi</th>
+                <th>Tannarxi</th>
+                <th>Foydasi</th>
+                <th>Holati</th>
+                <th>Amal</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for product in products %}
+            <tr>
+                <td>{{ product.name }}</td>
+                <td>{{ product.get_product_type_display }}</td>
+                <td>{{ product.selling_price|floatformat:0 }} so'm</td>
+                <td>{{ product.cost_price|floatformat:0 }} so'm</td>
+                <td>{{ product.current_profit|floatformat:0 }} so'm</td>
+                <td>
+                    {% if product.is_active %}
+                        <span style="color: green;">Faol</span>
+                    {% else %}
+                        <span style="color: red;">Faol emas</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <a href="{% url 'toggle_product_status' product.id %}" class="btn btn-warning">
+                        {% if product.is_active %}Faolsizlantirish{% else %}Faollashtirish{% endif %}
+                    </a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="7">Hali mahsulot qo'shilmagan</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
